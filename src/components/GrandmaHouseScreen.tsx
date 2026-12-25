@@ -464,6 +464,7 @@ export function GrandmaHouseScreen({
       onPointerUp={() => setTouchDirection(direction, false)}
       onPointerCancel={() => setTouchDirection(direction, false)}
       onClick={() => pulseTouchDirection(direction)}
+      onContextMenu={(event) => event.preventDefault()}
       className="grid h-12 w-12 touch-none place-items-center rounded-2xl border border-amber-900/20 bg-[#fffaf0]/95 text-xl font-black text-amber-950 shadow-md active:bg-amber-100"
     >
       {direction === 'up' ? '▲' : direction === 'down' ? '▼' : direction === 'left' ? '◀' : '▶'}

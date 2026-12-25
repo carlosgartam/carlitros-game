@@ -1074,6 +1074,7 @@ export function TownWorldScreen({
       onPointerUp={() => setTouchDirection(direction, false)}
       onPointerCancel={() => setTouchDirection(direction, false)}
       onClick={() => pulseTouchDirection(direction)}
+      onContextMenu={(event) => event.preventDefault()}
       className="grid h-12 w-12 touch-none place-items-center rounded-2xl border border-emerald-800/20 bg-white/90 text-xl font-black text-emerald-950 shadow-md active:bg-emerald-100"
     >
       {direction === 'up' ? '▲' : direction === 'down' ? '▼' : direction === 'left' ? '◀' : '▶'}
