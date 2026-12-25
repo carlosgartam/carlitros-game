@@ -1,121 +1,162 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useCallback, useEffect, useState } from 'react'
+import { CHARACTERS } from './data/locations'
+import { CharacterSelectScreen } from './components/CharacterSelectScreen'
+import { TownWorldScreen } from './components/TownWorldScreen'
+import { GrandmaHouseScreen } from './components/GrandmaHouseScreen'
+import type {
+  CharacterId,
+  WorldPosition,
+  WorldSaveData,
+} from './types/world'
+
+const WORLD_SAVE_KEY = 'carlitros-world-save'
+
+const DEFAULT_SAVE: WorldSaveData = {
+  characterId: null,
+  position: { x: 470, y: 430, direction: 'down' },
+  lastLocation: 'town',
+  conversationFlags: {},
+}
+
+type Scene = 'character-select' | 'town' | 'grandma-house'
+
+function loadWorldSave(): WorldSaveData {
+  try {
+    const saved = window.localStorage.getItem(WORLD_SAVE_KEY)
+    if (!saved) return DEFAULT_SAVE
+
+    const parsed = JSON.parse(saved) as Partial<WorldSaveData>
+    const validCharacter = CHARACTERS.some(
+      (character) => character.id === parsed.characterId,
+    )
+    const position = parsed.position
+    if (
+      !validCharacter ||
+      !position ||
+      typeof position.x !== 'number' ||
+      typeof position.y !== 'number'
+    ) {
+      return DEFAULT_SAVE
+    }
+
+    return {
+      characterId: parsed.characterId as CharacterId,
+      position: {
+        x: position.x,
+        y: position.y,
+        direction: position.direction ?? 'down',
+      },
+      lastLocation:
+        parsed.lastLocation === 'grandma-house' ? 'grandma-house' : 'town',
+      conversationFlags:
+        parsed.conversationFlags && typeof parsed.conversationFlags === 'object'
+          ? parsed.conversationFlags
+          : {},
+    }
+  } catch {
+    return DEFAULT_SAVE
+  }
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [initialSave] = useState(loadWorldSave)
+  const [save, setSave] = useState<WorldSaveData>(initialSave)
+  const [scene, setScene] = useState<Scene>(
+    initialSave.characterId ? 'town' : 'character-select',
+  )
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(WORLD_SAVE_KEY, JSON.stringify(save))
+    } catch {
+      // The game remains playable if storage is unavailable.
+    }
+  }, [save])
+
+  const updatePosition = useCallback((position: WorldPosition) => {
+    setSave((current) =>
+      current.position.x === position.x &&
+      current.position.y === position.y &&
+      current.position.direction === position.direction
+        ? current
+        : { ...current, position },
+    )
+  }, [])
+
+  const enterLocation = useCallback((locationId: string) => {
+    if (locationId === 'grandma-house') {
+      setSave((current) => ({ ...current, lastLocation: 'grandma-house' }))
+      setScene('grandma-house')
+    }
+  }, [])
+
+  const selectedCharacter = CHARACTERS.find(
+    (character) => character.id === save.characterId,
+  )
+
+  if (scene === 'character-select') {
+    return (
+      <CharacterSelectScreen
+        selectedId={save.characterId}
+        canChange={Boolean(save.characterId)}
+        onSelect={(characterId) =>
+          setSave((current) => ({ ...current, characterId }))
+        }
+        onContinue={() => {
+          if (save.characterId) setScene('town')
+        }}
+      />
+    )
+  }
+
+  if (!selectedCharacter) {
+    return (
+      <CharacterSelectScreen
+        selectedId={null}
+        canChange={false}
+        onSelect={(characterId) =>
+          setSave((current) => ({ ...current, characterId }))
+        }
+        onContinue={() => {
+          if (save.characterId) setScene('town')
+        }}
+      />
+    )
+  }
+
+  if (scene === 'grandma-house') {
+    return (
+      <GrandmaHouseScreen
+        character={selectedCharacter}
+        onGreet={() =>
+          setSave((current) => ({
+            ...current,
+            conversationFlags: {
+              ...current.conversationFlags,
+              greetedUelaChelo: true,
+            },
+          }))
+        }
+        onExit={() => {
+          setSave((current) => ({
+            ...current,
+            lastLocation: 'town',
+            position: { x: 470, y: 430, direction: 'down' },
+          }))
+          setScene('town')
+        }}
+      />
+    )
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    <TownWorldScreen
+      character={selectedCharacter}
+      initialPosition={save.position}
+      onPositionChange={updatePosition}
+      onEnterLocation={enterLocation}
+      onChangeCharacter={() => setScene('character-select')}
+    />
   )
 }
 
