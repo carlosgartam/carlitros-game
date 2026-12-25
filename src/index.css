@@ -38,6 +38,36 @@ button {
   touch-action: manipulation;
 }
 
+button.touch-none {
+  touch-action: none;
+}
+
+.town-world-screen {
+  background:
+    linear-gradient(
+      to bottom,
+      #8fc3e2 0 calc(50% + 6.25vw),
+      #c9b99d calc(50% + 6.25vw) calc(50% + 15vw),
+      transparent calc(50% + 15vw) 100%
+    ),
+    repeating-linear-gradient(90deg, transparent 0 23px, rgb(45 42 38 / 18%) 23px 24px),
+    repeating-linear-gradient(0deg, #777269 0 8px, #67635d 8px 9px);
+}
+
+@media (orientation: landscape) {
+  .town-world-screen {
+    background:
+      linear-gradient(
+        to bottom,
+        #8fc3e2 0 58.333svh,
+        #c9b99d 58.333svh 70svh,
+        transparent 70svh 100%
+      ),
+      repeating-linear-gradient(90deg, transparent 0 23px, rgb(45 42 38 / 18%) 23px 24px),
+      repeating-linear-gradient(0deg, #777269 0 8px, #67635d 8px 9px);
+  }
+}
+
 .steam::before,
 .steam::after {
   content: '';

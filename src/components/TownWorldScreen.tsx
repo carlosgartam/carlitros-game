@@ -1058,6 +1058,11 @@ export function TownWorldScreen({
     else keysRef.current.delete(keyMap[direction])
   }
 
+  const pulseTouchDirection = (direction: Direction) => {
+    setTouchDirection(direction, true)
+    window.setTimeout(() => setTouchDirection(direction, false), 80)
+  }
+
   const directionButton = (direction: Direction, label: string) => (
     <button
       type="button"
@@ -1068,6 +1073,7 @@ export function TownWorldScreen({
       }}
       onPointerUp={() => setTouchDirection(direction, false)}
       onPointerCancel={() => setTouchDirection(direction, false)}
+      onClick={() => pulseTouchDirection(direction)}
       className="grid h-12 w-12 touch-none place-items-center rounded-2xl border border-emerald-800/20 bg-white/90 text-xl font-black text-emerald-950 shadow-md active:bg-emerald-100"
     >
       {direction === 'up' ? '▲' : direction === 'down' ? '▼' : direction === 'left' ? '◀' : '▶'}
@@ -1075,7 +1081,7 @@ export function TownWorldScreen({
   )
 
   return (
-    <main className="relative flex min-h-svh flex-col overflow-hidden bg-[#86c16c]">
+    <main className="town-world-screen relative h-svh overflow-hidden">
       <header className="absolute left-3 right-3 top-3 z-10 flex items-start justify-between">
         <div className="flex items-center gap-2 rounded-2xl border border-emerald-900/10 bg-[#fffaf0]/95 px-3 py-2 text-emerald-950 shadow-lg">
           <div
@@ -1097,12 +1103,12 @@ export function TownWorldScreen({
         </button>
       </header>
 
-      <div className="flex flex-1 items-center justify-center">
+      <div className="absolute inset-0 flex items-center justify-center">
         <canvas
           ref={canvasRef}
           width={WORLD_WIDTH}
           height={WORLD_HEIGHT}
-          className="block aspect-[4/3] w-full max-w-5xl bg-[#86c16c] object-contain"
+          className="block aspect-[4/3] max-h-full w-full max-w-[133.333svh] bg-[#86c16c] object-contain"
           aria-label="Mapa del pueblo"
         />
       </div>

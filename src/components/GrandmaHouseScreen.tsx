@@ -448,6 +448,11 @@ export function GrandmaHouseScreen({
     else keysRef.current.delete(keyMap[direction])
   }
 
+  const pulseTouchDirection = (direction: Direction) => {
+    setTouchDirection(direction, true)
+    window.setTimeout(() => setTouchDirection(direction, false), 80)
+  }
+
   const directionButton = (direction: Direction, label: string) => (
     <button
       type="button"
@@ -458,6 +463,7 @@ export function GrandmaHouseScreen({
       }}
       onPointerUp={() => setTouchDirection(direction, false)}
       onPointerCancel={() => setTouchDirection(direction, false)}
+      onClick={() => pulseTouchDirection(direction)}
       className="grid h-12 w-12 touch-none place-items-center rounded-2xl border border-amber-900/20 bg-[#fffaf0]/95 text-xl font-black text-amber-950 shadow-md active:bg-amber-100"
     >
       {direction === 'up' ? '▲' : direction === 'down' ? '▼' : direction === 'left' ? '◀' : '▶'}
@@ -476,7 +482,7 @@ export function GrandmaHouseScreen({
             : null
 
   return (
-    <main className="relative min-h-svh overflow-hidden bg-[#ecd09c]">
+    <main className="relative h-svh overflow-hidden bg-[#ecd09c]">
       <header className="absolute left-3 right-3 top-3 z-20 flex items-center justify-between">
         <div className="rounded-2xl border border-amber-900/10 bg-[#fffaf0]/95 px-4 py-2 shadow-lg">
           <p className="text-[10px] font-black uppercase tracking-widest text-amber-700">
@@ -496,12 +502,12 @@ export function GrandmaHouseScreen({
         </button>
       </header>
 
-      <div className="flex min-h-svh items-center justify-center">
+      <div className="absolute inset-0 flex items-center justify-center">
         <canvas
           ref={canvasRef}
           width={ROOM_WIDTH}
           height={ROOM_HEIGHT}
-          className="block aspect-[4/3] w-full max-w-5xl"
+          className="block aspect-[4/3] max-h-full w-full max-w-[133.333svh]"
           aria-label={`Interior de la casa: ${room}`}
         />
       </div>
