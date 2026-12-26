@@ -46,13 +46,8 @@ export interface NPCDefinition {
   x: number
   y: number
   locationId: 'town' | 'grandma-house'
-  dialogueId: string
+  phraseSetId: string
   accentColor: string
-}
-
-export interface DialogueLine {
-  speaker: string
-  text: string
 }
 
 export interface WorldSaveData {

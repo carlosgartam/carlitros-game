@@ -2,7 +2,6 @@ import type {
   CharacterDefinition,
   LocationDefinition,
   NPCDefinition,
-  DialogueLine,
 } from '../types/world'
 
 export const CHARACTERS: CharacterDefinition[] = [
@@ -56,6 +55,17 @@ export const CHARACTERS: CharacterDefinition[] = [
   },
 ]
 
+export const UELA_CHELO_SPRITE = {
+  primaryColor: '#705642',
+  pantsColor: '#786b5d',
+  detailColor: '#d8c6ae',
+  hairColor: '#aaa6a0',
+  outfitStyle: 'plain',
+} satisfies Pick<
+  CharacterDefinition,
+  'primaryColor' | 'pantsColor' | 'detailColor' | 'hairColor' | 'outfitStyle'
+>
+
 export const LOCATIONS: LocationDefinition[] = [
   {
     id: 'grandma-house',
@@ -84,28 +94,16 @@ export const NPCS: NPCDefinition[] = [
     x: 500,
     y: 382,
     locationId: 'grandma-house',
-    dialogueId: 'uela-chelo-puchero',
+    phraseSetId: 'uela-chelo-puchero',
     accentColor: '#f59e0b',
   },
 ]
 
-export const DIALOGUES: Record<string, DialogueLine[]> = {
+export const NPC_PHRASES: Record<string, string[]> = {
   'uela-chelo-puchero': [
-    {
-      speaker: 'Uela Chelo',
-      text: '"No aneu descalços per la cuina per l\'amor de Déu!"',
-    },
-    {
-      speaker: 'Uela Chelo',
-      text: 'Este puchero porta un poquet de tot: bonica, garrofó i molta paciència.',
-    },
-    {
-      speaker: 'Uela Chelo',
-      text: 'El secreto està en anar a foc lent i donar-li voltes sense pressa.',
-    },
-    {
-      speaker: 'Uela Chelo',
-      text: 'Quan bull, ja sabràs que està a casa, fill meu.',
-    },
+    'No aneu descalços per la cuina per l\'amor de Déu!',
+    'Aii mare mare mare!',
+    'Jo se que estem a 22 de Juliol, pero un arroset de puxero sempre fa goig veriitat?',
+    'Has vist al mèu novio? Ja saps que no em referisc al Uelo Paco',
   ],
 }
